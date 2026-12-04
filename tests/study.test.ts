@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankStudy, examples, exportStudy, fields, findStudies, parseSavedStudies, validate } from '../src/study.ts';
+import { blankStudy, examples, exportStudy, fields, findStudies, parseSavedStudies, studyChanged, validate } from '../src/study.ts';
 
 test('busca une termos da passagem e do conteúdo', () => {
   const lesson = { ...blankStudy(), passage: 'João 15:1–8', observation: 'Oração e unidade' };
@@ -37,5 +37,17 @@ test('exemplos têm perguntas, comentários e fichas completas', () => {
   for (const example of examples) {
     assert.equal(validate(example.study), '');
     assert.ok(example.prompt && example.guide);
+  }
+});
+
+test('detecta alterações em todos os campos editáveis e ignora edição desfeita', () => {
+  const original = examples[0].study;
+  assert.equal(studyChanged({ ...original }, original), false);
+  assert.equal(studyChanged({ ...original, passage: original.passage + ' ' }, original), true);
+  assert.equal(studyChanged({ ...original, genre: 'Carta' }, original), true);
+  for (const [key] of fields) {
+    const draft = { ...original, [key]: original[key] + ' anotação' };
+    assert.equal(studyChanged(draft, original), true);
+    assert.equal(studyChanged({ ...draft, [key]: original[key] }, original), false);
   }
 });
