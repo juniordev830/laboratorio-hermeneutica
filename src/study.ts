@@ -26,6 +26,11 @@ export function findStudies(studies: Study[], query: string): Study[] {
   }).reverse();
 }
 
+export function studyChanged(draft: Study, original: Study): boolean {
+  return draft.passage !== original.passage || draft.genre !== original.genre ||
+    fields.some(([key]) => draft[key] !== original[key]);
+}
+
 export function blankStudy(): Study {
   return { id: '', passage: '', genre: 'Narrativa', literary: '', historical: '', observation: '',
     questions: '', references: '', hypothesis: '', comparison: '', application: '' };

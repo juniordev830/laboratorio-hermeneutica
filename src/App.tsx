@@ -1,23 +1,43 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { download } from './download.ts';
-import { blankStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, validate } from './study.ts';
+import { blankStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
 import type { Genre, Study } from './study.ts';
 import { useLocalState } from './storage.ts';
 
 export default function App() {
   const [studies, setStudies, storageError] = useLocalState<Study[]>('hermeneutica-v1', [], parseSavedStudies);
   const [draft, setDraft] = useState(blankStudy);
+  const [originalDraft, setOriginalDraft] = useState(draft);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [template, setTemplate] = useState('');
   const [query, setQuery] = useState('');
   const visibleStudies = findStudies(studies, query);
 
-  function edit(study: Study) {
+  const changed = studyChanged(draft, originalDraft);
+
+  useEffect(() => {
+    if (!changed) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [changed]);
+
+  function loadDraft(study: Study) {
     setDraft(study);
+    setOriginalDraft(study);
     setError('');
     setStatus('');
+  }
+
+  function openStudy(study: Study): boolean {
+    if (changed && !window.confirm('Descartar as alterações não salvas desta ficha?')) return false;
+    loadDraft(study);
+    return true;
   }
 
   function save(event: FormEvent) {
@@ -26,13 +46,13 @@ export default function App() {
     if (issue) { setError(issue); setStatus(''); return; }
     const saved = { ...draft, id: draft.id || crypto.randomUUID(), passage: draft.passage.trim() };
     setStudies(previous => [...previous.filter(study => study.id !== saved.id), saved]);
-    edit(saved);
+    loadDraft(saved);
     setStatus('Estudo salvo.');
   }
 
   return <div className="split">
     <section className="panel stack" id="ficha" tabIndex={-1}>
-      <div className="row between"><h2>Ficha de estudo</h2><button onClick={() => edit(blankStudy())}>Nova ficha</button></div>
+      <div className="row between"><h2>Ficha de estudo</h2><button onClick={() => openStudy(blankStudy())}>Nova ficha</button></div>
       <form className="form" onSubmit={save}>
         <div className="two collapse">
           <label>Passagem<input value={draft.passage} onChange={e => setDraft({ ...draft, passage: e.target.value })} required maxLength={120} placeholder="João 15:1–8" /></label>
@@ -43,6 +63,7 @@ export default function App() {
           <textarea value={draft[key]} required={key === 'observation'} maxLength={6000}
             aria-describedby={'field-guide-' + i} onChange={event => setDraft({ ...draft, [key]: event.target.value })} />
         </label>)}
+        {changed && <p className="muted">Alterações ainda não salvas.</p>}
         {(error || storageError) && <p role="alert" className="error">{error || storageError}</p>}
         {status && <p role="status">{storageError ? 'Estudo disponível nesta sessão.' : status}</p>}
         <div className="row">
@@ -63,7 +84,7 @@ export default function App() {
               <p><strong>Observação de exemplo.</strong> {study.observation}</p>
               <p><strong>Hipótese de exemplo.</strong> {study.hypothesis}</p>
               {template === study.id ? <div className="row">
-                <button className="primary" onClick={() => { edit({ ...study, id: '' }); setTemplate(''); }}>Carregar na ficha</button>
+                <button className="primary" onClick={() => { if (openStudy({ ...study, id: '' })) setTemplate(''); }}>Carregar na ficha</button>
                 <button onClick={() => setTemplate('')}>Cancelar</button>
               </div> : <button onClick={() => setTemplate(study.id)}>Usar exemplo</button>}
               {template === study.id && <small>Carregar substitui o preenchimento atual da ficha.</small>}
@@ -76,7 +97,7 @@ export default function App() {
         {!studies.length && <p className="muted">Seus estudos aparecem aqui após salvar.</p>}
         {studies.length > 0 && <label>Pesquisar estudos<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
         {studies.length > 0 && !visibleStudies.length && <p className="muted" role="status">Nenhum estudo corresponde à busca.</p>}
-        <ul className="list">{visibleStudies.map(study => <li key={study.id}><button className="selection" onClick={() => edit(study)}>{study.passage} · {study.genre}</button></li>)}</ul>
+        <ul className="list">{visibleStudies.map(study => <li key={study.id}><button className="selection" onClick={() => openStudy(study)}>{study.passage} · {study.genre}</button></li>)}</ul>
       </section>
     </aside>
   </div>;
