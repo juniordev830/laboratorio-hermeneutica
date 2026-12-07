@@ -39,3 +39,9 @@ As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do 
 Como distinguir no modelo a observação do leitor, a hipótese interpretativa e a aplicação? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+### Alterações em mais de uma aba
+
+Se outra aba já tiver salvo alterações, a aba antiga preserva a versão do
+navegador e mantém a edição apenas na sessão atual. Use **Exportar Markdown**
+para guardar as fichas alteradas antes de recarregar.
