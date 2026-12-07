@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { download } from './download.ts';
 import { blankStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
@@ -13,6 +13,7 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [template, setTemplate] = useState('');
   const [query, setQuery] = useState('');
+  const editorRef = useRef<HTMLElement>(null);
   const visibleStudies = findStudies(studies, query);
 
   const changed = studyChanged(draft, originalDraft);
@@ -37,6 +38,8 @@ export default function App() {
   function openStudy(study: Study): boolean {
     if (changed && !window.confirm('Descartar as alterações não salvas desta ficha?')) return false;
     loadDraft(study);
+    editorRef.current?.focus({ preventScroll: true });
+    editorRef.current?.scrollIntoView({ block: 'start' });
     return true;
   }
 
@@ -51,8 +54,8 @@ export default function App() {
   }
 
   return <div className="split">
-    <section className="panel stack" id="ficha" tabIndex={-1}>
-      <div className="row between"><h2>Ficha de estudo</h2><button onClick={() => openStudy(blankStudy())}>Nova ficha</button></div>
+    <section ref={editorRef} className="panel stack" id="ficha" tabIndex={-1} aria-labelledby="ficha-titulo">
+      <div className="row between"><h2 id="ficha-titulo">Ficha de estudo</h2><button onClick={() => openStudy(blankStudy())}>Nova ficha</button></div>
       <form className="form" onSubmit={save}>
         <div className="two collapse">
           <label>Passagem<input value={draft.passage} onChange={e => setDraft({ ...draft, passage: e.target.value })} required maxLength={120} placeholder="João 15:1–8" /></label>
