@@ -24,6 +24,9 @@ npm run build
 
 Carregue o exemplo de João 15 ou crie uma ficha e registre uma observação antes de salvá-la. A ficha avisa se ainda houver alterações não salvas antes de trocar de estudo ou sair da página, quando o navegador permitir o aviso.
 
+
+Ao abrir um estudo salvo ou carregar um exemplo, a página volta à ficha e coloca o foco nela. Isso vale também em telas estreitas, onde a lista fica abaixo do editor. Se você cancelar a troca para manter alterações não salvas, o texto e o foco atual são preservados.
+
 ## Limitações
 
 Exemplos são introdutórios e devem ser confrontados com o texto bíblico e bibliografia apropriada.
