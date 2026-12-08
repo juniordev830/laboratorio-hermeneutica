@@ -27,6 +27,10 @@ Carregue o exemplo de João 15 ou crie uma ficha e registre uma observação ant
 
 Ao abrir um estudo salvo ou carregar um exemplo, a página volta à ficha e coloca o foco nela. Isso vale também em telas estreitas, onde a lista fica abaixo do editor. Se você cancelar a troca para manter alterações não salvas, o texto e o foco atual são preservados.
 
+Em **Estudos salvos**, a busca informa quantas fichas estão visíveis. Use
+**Limpar pesquisa** para recuperar a lista completa sem alterar a ficha aberta.
+Veja a [especificação](docs/specs/limpar-busca-fichas.md).
+
 ## Limitações
 
 Exemplos são introdutórios e devem ser confrontados com o texto bíblico e bibliografia apropriada.
