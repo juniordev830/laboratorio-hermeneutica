@@ -6,7 +6,7 @@ import type { Genre, Study } from './study.ts';
 import { useLocalState } from './storage.ts';
 
 export default function App() {
-  const [studies, setStudies, storageError] = useLocalState<Study[]>('hermeneutica-v1', [], parseSavedStudies);
+  const [studies, setStudies, storageError, pendingPersistence] = useLocalState<Study[]>('hermeneutica-v1', [], parseSavedStudies);
   const [draft, setDraft] = useState(blankStudy);
   const [originalDraft, setOriginalDraft] = useState(draft);
   const [error, setError] = useState('');
@@ -18,16 +18,17 @@ export default function App() {
   const visibleStudies = findStudies(studies, query);
 
   const changed = studyChanged(draft, originalDraft);
+  const warnOnExit = changed || pendingPersistence;
 
   useEffect(() => {
-    if (!changed) return;
+    if (!warnOnExit) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
     };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [changed]);
+  }, [warnOnExit]);
 
   function loadDraft(study: Study) {
     setDraft(study);
