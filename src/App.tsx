@@ -14,6 +14,7 @@ export default function App() {
   const [template, setTemplate] = useState('');
   const [query, setQuery] = useState('');
   const editorRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const visibleStudies = findStudies(studies, query);
 
   const changed = studyChanged(draft, originalDraft);
@@ -98,8 +99,18 @@ export default function App() {
       <section className="panel stack" id="estudos" tabIndex={-1}>
         <h2>Estudos salvos</h2>
         {!studies.length && <p className="muted">Seus estudos aparecem aqui após salvar.</p>}
-        {studies.length > 0 && <label>Pesquisar estudos<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>}
-        {studies.length > 0 && !visibleStudies.length && <p className="muted" role="status">Nenhum estudo corresponde à busca.</p>}
+        {studies.length > 0 && <>
+          <div className="row">
+            <label>Pesquisar estudos<input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+            {query !== '' && <button type="button" className="quiet" onClick={() => {
+              setQuery('');
+              searchRef.current?.focus();
+            }}>Limpar pesquisa</button>}
+          </div>
+          <p className="muted" role="status">{visibleStudies.length
+            ? visibleStudies.length + ' de ' + studies.length + ' fichas exibidas.'
+            : 'Nenhum estudo corresponde à busca.'}</p>
+        </>}
         <ul className="list">{visibleStudies.map(study => <li key={study.id}><button className="selection" onClick={() => openStudy(study)}>{study.passage} · {study.genre}</button></li>)}</ul>
       </section>
     </aside>
