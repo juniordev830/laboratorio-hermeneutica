@@ -13,9 +13,10 @@ export default function App() {
   const [status, setStatus] = useState('');
   const [template, setTemplate] = useState('');
   const [query, setQuery] = useState('');
+  const [needsReview, setNeedsReview] = useState(false);
   const editorRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const visibleStudies = findStudies(studies, query);
+  const visibleStudies = findStudies(studies, query, needsReview);
 
   const changed = studyChanged(draft, originalDraft);
   const warnOnExit = changed || pendingPersistence;
@@ -108,9 +109,12 @@ export default function App() {
               searchRef.current?.focus();
             }}>Limpar pesquisa</button>}
           </div>
+          <label className="check"><input type="checkbox" checked={needsReview}
+            onChange={event => setNeedsReview(event.target.checked)} />
+            Só fichas sem hipótese ou aplicação</label>
           <p className="muted" role="status">{visibleStudies.length
             ? visibleStudies.length + ' de ' + studies.length + ' fichas exibidas.'
-            : 'Nenhum estudo corresponde à busca.'}</p>
+            : needsReview ? 'Nenhuma ficha a revisar para os filtros atuais.' : 'Nenhum estudo corresponde à busca.'}</p>
         </>}
         <ul className="list">{visibleStudies.map(study => <li key={study.id}><button className="selection" onClick={() => openStudy(study)}>{study.passage} · {study.genre}</button></li>)}</ul>
       </section>

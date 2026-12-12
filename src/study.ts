@@ -17,10 +17,11 @@ export const fields = [
   ['application', 'Aplicação', 'Que resposta concreta decorre da interpretação?'],
 ] as const;
 
-export function findStudies(studies: Study[], query: string): Study[] {
+export function findStudies(studies: Study[], query: string, needsReview = false): Study[] {
   const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
   return studies.filter(study => {
+    if (needsReview && study.hypothesis.trim() && study.application.trim()) return false;
     const text = normalize([study.passage, study.genre, ...fields.map(([key]) => study[key])].join(' '));
     return words.every(word => text.includes(word));
   }).reverse();
