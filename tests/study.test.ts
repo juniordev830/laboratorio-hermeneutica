@@ -51,3 +51,17 @@ test('detecta alterações em todos os campos editáveis e ignora edição desfe
     assert.equal(studyChanged({ ...draft, [key]: original[key] }, original), false);
   }
 });
+
+test('filtra fichas sem hipótese ou aplicação, combinando a busca e preservando a ordem', () => {
+  const complete = { ...examples[0].study, id: 'complete' };
+  const missingHypothesis = { ...complete, id: 'hypothesis', hypothesis: ' \n ' };
+  const missingApplication = { ...complete, id: 'application', application: '' };
+  const other = { ...examples[1].study, questions: '', application: '' };
+  const studies = [complete, missingHypothesis, missingApplication, other];
+  const snapshot = JSON.stringify(studies);
+
+  assert.deepEqual(findStudies(studies, 'joao', true), [missingApplication, missingHypothesis]);
+  assert.deepEqual(findStudies(studies, '', true), [other, missingApplication, missingHypothesis]);
+  assert.deepEqual(findStudies(studies, 'joao', false), [missingApplication, missingHypothesis, complete]);
+  assert.equal(JSON.stringify(studies), snapshot);
+});
