@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { download } from './download.ts';
-import { blankStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
+import { blankStudy, canExportStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
 import type { Genre, Study } from './study.ts';
 import { useLocalState } from './storage.ts';
 
@@ -74,7 +74,7 @@ export default function App() {
         {status && <p role="status">{storageError ? 'Estudo disponível nesta sessão.' : status}</p>}
         <div className="row">
           <button className="primary">Salvar estudo</button>
-          <button type="button" disabled={Boolean(validate(draft))} onClick={() => download('estudo-biblico.md', exportStudy(draft), 'text/markdown')}>Exportar Markdown</button>
+          <button type="button" disabled={!canExportStudy(draft)} onClick={() => download('estudo-biblico.md', exportStudy(draft), 'text/markdown')}>Exportar Markdown</button>
         </div>
       </form>
     </section>

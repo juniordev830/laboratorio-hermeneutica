@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankStudy, examples, exportStudy, fields, findStudies, parseSavedStudies, studyChanged, validate } from '../src/study.ts';
+import { blankStudy, canExportStudy, examples, exportStudy, fields, findStudies, parseSavedStudies, studyChanged, validate } from '../src/study.ts';
 
 test('busca une termos da passagem e do conteúdo', () => {
   const lesson = { ...blankStudy(), passage: 'João 15:1–8', observation: 'Oração e unidade' };
@@ -64,4 +64,17 @@ test('filtra fichas sem hipótese ou aplicação, combinando a busca e preservan
   assert.deepEqual(findStudies(studies, '', true), [other, missingApplication, missingHypothesis]);
   assert.deepEqual(findStudies(studies, 'joao', false), [missingApplication, missingHypothesis, complete]);
   assert.equal(JSON.stringify(studies), snapshot);
+});
+
+test('exporta notas de rascunho mesmo sem passagem ou observação e não muda a ficha', () => {
+  const draft = { ...blankStudy(), passage: '  ', questions: 'Ainda falta conferir o contexto.' };
+  const previous = { ...draft };
+  assert.notEqual(validate(draft), '');
+  assert.equal(canExportStudy(draft), true);
+  assert.match(exportStudy(draft), /^# Rascunho de estudo\n/);
+  assert.match(exportStudy(draft), /## Perguntas de interpretação\n\nAinda falta conferir o contexto\./);
+  assert.deepEqual(draft, previous);
+  assert.equal(canExportStudy({ ...blankStudy(), passage: 'João 15' }), true);
+  assert.equal(canExportStudy({ ...blankStudy(), genre: 'Carta', hypothesis: ' \n ' }), false);
+  assert.equal(canExportStudy(blankStudy()), false);
 });
