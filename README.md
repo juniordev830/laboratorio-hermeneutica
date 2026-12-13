@@ -58,3 +58,7 @@ Mantido por [João Junior](https://github.com/juniordev830).
 Se outra aba já tiver salvo alterações, a aba antiga preserva a versão do
 navegador e mantém a edição apenas na sessão atual. Use **Exportar Markdown**
 para guardar as fichas alteradas antes de recarregar.
+
+**Exportar Markdown** também guarda rascunhos incompletos que já tenham uma
+passagem ou alguma anotação. O download não salva a ficha no navegador nem
+altera os requisitos de **Salvar estudo**.

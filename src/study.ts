@@ -67,8 +67,13 @@ function escapeHeading(text: string) {
   return text.replace(/[\r\n]+/g, ' ').replace(/[\\`*_{}\[\]<>#+!|]/g, '\\$&');
 }
 
+export function canExportStudy(study: Study): boolean {
+  return Boolean(study.passage.trim()) || fields.some(([key]) => Boolean(study[key].trim()));
+}
+
 export function exportStudy(study: Study) {
-  return '# Estudo de ' + escapeHeading(study.passage) + '\n\nGênero: ' + study.genre + '\n\n' +
+  const heading = study.passage.trim() ? '# Estudo de ' + escapeHeading(study.passage) : '# Rascunho de estudo';
+  return heading + '\n\nGênero: ' + study.genre + '\n\n' +
     fields.filter(([key]) => study[key].trim()).map(([key, title]) => '## ' + title + '\n\n' + study[key].trim()).join('\n\n') + '\n';
 }
 
