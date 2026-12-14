@@ -78,3 +78,13 @@ test('exporta notas de rascunho mesmo sem passagem ou observação e não muda a
   assert.equal(canExportStudy({ ...blankStudy(), genre: 'Carta', hypothesis: ' \n ' }), false);
   assert.equal(canExportStudy(blankStudy()), false);
 });
+
+test('combina o gênero literário da ficha com busca e revisão', () => {
+  const base = { ...blankStudy(), passage: 'Ficha fictícia', observation: 'Palavra de teste' };
+  const poem = { ...base, id: 'poema', genre: 'Poesia' as const };
+  const narrative = { ...base, id: 'narrativa', genre: 'Narrativa' as const };
+  const done = { ...poem, id: 'pronta', hypothesis: 'Leitura', application: 'Aplicação' };
+  const entries = [narrative, poem, done];
+  assert.deepEqual(findStudies(entries, 'palavra', true, 'Poesia'), [poem]);
+  assert.deepEqual(findStudies(entries, 'palavra', false), [done, poem, narrative]);
+});
