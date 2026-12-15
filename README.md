@@ -30,6 +30,10 @@ Ao abrir um estudo salvo ou carregar um exemplo, a página volta à ficha e colo
 Em **Estudos salvos**, a busca informa quantas fichas estão visíveis. Use
 **Limpar pesquisa** para remover o texto da busca sem alterar a ficha aberta
 nem os filtros de gênero ou revisão. Em **Filtrar gênero literário**, escolha um gênero para restringir a lista. O filtro combina com a busca e a opção de revisão, sem editar a ficha aberta.
+Use **Exportar só referências exibidas** para baixar uma lista de passagens em
+texto, na ordem exibida e respeitando todos os filtros. A lista não inclui o
+conteúdo das fichas nem altera a ficha aberta.
+
 Veja a [especificação](docs/specs/limpar-busca-fichas.md).
 
 Para preparar a próxima aula, marque **Só fichas sem hipótese ou aplicação**

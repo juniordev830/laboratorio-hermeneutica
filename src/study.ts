@@ -17,6 +17,10 @@ export const fields = [
   ['application', 'Aplicação', 'Que resposta concreta decorre da interpretação?'],
 ] as const;
 
+export function exportStudyReferences(studies: readonly Study[]): string {
+  return studies.map(({ passage }) => passage.trim().replace(/\s+/gu, ' ') + '\n').join('');
+}
+
 export function findStudies(studies: Study[], query: string, needsReview = false, genre: Genre | '' = ''): Study[] {
   const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase();
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
