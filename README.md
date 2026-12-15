@@ -22,7 +22,27 @@ npm run build
 
 ## Exemplo de uso
 
-Carregue o exemplo de João 15 ou crie uma ficha e registre uma observação antes de salvá-la. A ficha avisa se ainda houver alterações não salvas antes de trocar de estudo ou sair da página, quando o navegador permitir o aviso.
+### Primeiro estudo em um perfil de teste
+
+Em uma janela privativa, abra o endereço local informado pelo Vite. Assim,
+nenhuma ficha de demonstração se mistura aos seus estudos habituais.
+
+1. Em **Exemplos comentados**, expanda **João 15:1–8 · Evangelho** e
+   selecione **Usar exemplo** → **Carregar na ficha**. A ficha recebe os
+   dados do exemplo, mas ainda não está em **Estudos salvos**.
+2. Em **Observação textual**, anote o que o texto mostra (por exemplo,
+   a repetição de “permanecer”). Em **Hipótese interpretativa**, explique
+   o que a repetição pode comunicar e indique a evidência. Apague o
+   conteúdo de **Aplicação** para simular uma ficha ainda em preparação.
+3. Clique em **Salvar estudo**. Marque **Só fichas sem hipótese ou aplicação**
+   e filtre o gênero **Evangelho**: em uma sessão nova e vazia, a lista
+   mostrará **1 de 1 fichas exibidas**.
+4. Clique em **Exportar só referências exibidas**: o arquivo de texto tem
+   apenas a linha `João 15:1–8`. Para guardar as anotações, use **Exportar
+   Markdown** na ficha; o arquivo de referências não é uma cópia do estudo.
+
+Se alterar a ficha sem salvar, o aplicativo avisa antes da troca e tenta
+avisar antes de sair da página, conforme o navegador.
 
 
 Ao abrir um estudo salvo ou carregar um exemplo, a página volta à ficha e coloca o foco nela. Isso vale também em telas estreitas, onde a lista fica abaixo do editor. Se você cancelar a troca para manter alterações não salvas, o texto e o foco atual são preservados.
