@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankStudy, canExportStudy, examples, exportStudy, fields, findStudies, parseSavedStudies, studyChanged, validate } from '../src/study.ts';
+import { blankStudy, canExportStudy, examples, exportStudyReferences, exportStudy, fields, findStudies, parseSavedStudies, studyChanged, validate } from '../src/study.ts';
 
 test('busca une termos da passagem e do conteúdo', () => {
   const lesson = { ...blankStudy(), passage: 'João 15:1–8', observation: 'Oração e unidade' };
@@ -87,4 +87,13 @@ test('combina o gênero literário da ficha com busca e revisão', () => {
   const entries = [narrative, poem, done];
   assert.deepEqual(findStudies(entries, 'palavra', true, 'Poesia'), [poem]);
   assert.deepEqual(findStudies(entries, 'palavra', false), [done, poem, narrative]);
+});
+
+test('exporta somente referências visíveis em ordem, sem conteúdo das fichas', () => {
+  const first = { ...examples[0].study, passage: ' João 15:1–8\n  (recorte) ', observation: 'observação privada' };
+  const second = examples[1].study;
+  const visible = findStudies([first, second], '', false, 'Evangelho');
+  assert.equal(exportStudyReferences(visible), 'João 15:1–8 (recorte)\n');
+  assert.equal(exportStudyReferences([second, first]), 'Efésios 4:1–6\nJoão 15:1–8 (recorte)\n');
+  assert.equal(exportStudyReferences([]), '');
 });

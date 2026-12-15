@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { download } from './download.ts';
-import { blankStudy, canExportStudy, examples, exportStudy, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
+import { blankStudy, canExportStudy, examples, exportStudy, exportStudyReferences, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
 import type { Genre, Study } from './study.ts';
 import { useLocalState } from './storage.ts';
 
@@ -119,6 +119,8 @@ export default function App() {
           <label className="check"><input type="checkbox" checked={needsReview}
             onChange={event => setNeedsReview(event.target.checked)} />
             Só fichas sem hipótese ou aplicação</label>
+          <button type="button" disabled={!visibleStudies.length} onClick={() =>
+            download('referencias-dos-estudos.txt', exportStudyReferences(visibleStudies))}>Exportar só referências exibidas</button>
           <p className="muted" role="status">{visibleStudies.length
             ? visibleStudies.length + ' de ' + studies.length + ' fichas exibidas.'
             : needsReview ? 'Nenhuma ficha a revisar para os filtros atuais.' : 'Nenhum estudo corresponde aos filtros atuais.'}</p>
