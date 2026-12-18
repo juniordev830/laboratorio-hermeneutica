@@ -65,6 +65,32 @@ salvas nem a ficha que estiver aberta.
 
 Exemplos são introdutórios e devem ser confrontados com o texto bíblico e bibliografia apropriada.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
+
+A ficha é editada no navegador. As regras de validação, a gravação local e o download são separados. Nenhum servidor recebe os estudos.
+
+```mermaid
+flowchart TD
+  subgraph APP["Componentes do projeto"]
+    A("Formulário e estudos salvos<br/>src/App.tsx")
+    S("Modelo, exemplos e exportação<br/>src/study.ts")
+    L("Estado local no navegador<br/>src/storage.ts")
+    P("Controle de gravação<br/>src/persist.ts")
+    D("Download da ficha<br/>src/download.ts")
+    A -->|"valida e prepara a exportação"| S
+    A -->|"consulta e guarda fichas"| L
+    L -->|"grava se o estado não mudou"| P
+    A -->|"baixa o arquivo preparado"| D
+  end
+  classDef card fill:#f1f3ff,stroke:#8b80ad,color:#222440;
+  class A,S,L,P,D card;
+  style APP fill:#e4e8fb,stroke:#9b8cba,color:#232642;
+```
+
+Código e dados: [`src/App.tsx`](src/App.tsx) · [`src/study.ts`](src/study.ts) · [`src/storage.ts`](src/storage.ts) · [`src/persist.ts`](src/persist.ts) · [`src/download.ts`](src/download.ts).
+
 ## Arquitetura e fontes
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. As fichas ficam no armazenamento local do navegador.
