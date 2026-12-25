@@ -97,3 +97,11 @@ test('exporta somente referências visíveis em ordem, sem conteúdo das fichas'
   assert.equal(exportStudyReferences([second, first]), 'Efésios 4:1–6\nJoão 15:1–8 (recorte)\n');
   assert.equal(exportStudyReferences([]), '');
 });
+
+test('rejects invalid persisted Unicode, missing required content and oversized collections', () => {
+  const study = examples[0].study;
+  for (const invalid of [{...study, observation: '\ud800'}, {...study, passage: ''}, {...study, questions: 'x'.repeat(6001)}]) {
+    assert.throws(() => parseSavedStudies(JSON.stringify([invalid])), /Formato inválido/);
+  }
+  assert.throws(() => parseSavedStudies(' '.repeat(2_000_001)), /Formato inválido/);
+});

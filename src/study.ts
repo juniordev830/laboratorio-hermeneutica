@@ -42,7 +42,11 @@ export function blankStudy(): Study {
     questions: '', references: '', hypothesis: '', comparison: '', application: '' };
 }
 
+export const MAX_STORAGE_BYTES = 2_000_000;
+export const MAX_STUDIES = 500;
+
 export function validate(study: Study) {
+  if ([study.passage, ...fields.map(([key]) => study[key])].some(text => /\p{Surrogate}/u.test(text))) return 'Texto contém caractere Unicode inválido.';
   if (!study.passage.trim() || study.passage.length > 120) return 'Informe uma passagem com até 120 caracteres.';
   if (!genres.includes(study.genre)) return 'Escolha um gênero da lista.';
   if (!study.observation.trim()) return 'Registre pelo menos uma observação textual.';
@@ -56,12 +60,15 @@ function isSavedStudy(value: unknown): value is Study {
   return typeof study.id === 'string' && study.id.length > 0
     && typeof study.passage === 'string' && typeof study.genre === 'string'
     && genres.some(genre => genre === study.genre)
-    && fields.every(([field]) => typeof study[field] === 'string');
+    && study.id.length <= 120 && !/\p{Surrogate}/u.test(study.id)
+    && fields.every(([field]) => typeof study[field] === 'string')
+    && !validate(study as unknown as Study);
 }
 
 export function parseSavedStudies(raw: string): Study[] {
+  if (new TextEncoder().encode(raw).length > MAX_STORAGE_BYTES) throw new Error('Formato inválido das fichas salvas.');
   const studies: unknown = JSON.parse(raw);
-  if (!Array.isArray(studies) || !studies.every(isSavedStudy)
+  if (!Array.isArray(studies) || studies.length > MAX_STUDIES || !studies.every(isSavedStudy)
       || new Set(studies.map(study => study.id)).size !== studies.length) {
     throw new Error('Formato inválido das fichas salvas.');
   }

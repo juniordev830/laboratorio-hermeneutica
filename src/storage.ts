@@ -20,17 +20,25 @@ export function useLocalState<T>(key: string, fallback: T, decode: (raw: string)
   const [error, setError] = useState(initial.error);
   useEffect(() => {
     if (initial.error || !pendingPersistence) return;
-    try {
+    if (!navigator.locks) {
+      setError('Navegador sem Web Locks: armazenamento protegido indisponível. Exporte a sessão antes de sair.');
+      return;
+    }
+    let cancelled = false;
+    void navigator.locks.request(key, () => {
+      if (cancelled) return;
       const raw = JSON.stringify(state);
+      decode(raw);
       if (saved.key !== key || !writeIfUnchanged(localStorage, key, saved.raw, raw)) {
         setError('Os dados locais mudaram em outra aba. Suas alterações ficaram nesta sessão. Exporte as fichas alteradas antes de recarregar.');
         return;
       }
       setSaved({ key, value: state, raw });
       setError('');
-    } catch {
-      setError('O navegador impediu o armazenamento. As alterações podem se perder ao fechar a página.');
-    }
-  }, [key, state, saved, initial, pendingPersistence]);
+    }).catch(() => {
+      if (!cancelled) setError('O navegador impediu o armazenamento ou o limite foi atingido. Exporte os estudos antes de sair.');
+    });
+    return () => { cancelled = true; };
+  }, [key, state, saved, initial, pendingPersistence, decode]);
   return [state, setState, error, pendingPersistence];
 }

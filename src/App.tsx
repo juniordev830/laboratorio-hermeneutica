@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { download } from './download.ts';
-import { blankStudy, canExportStudy, examples, exportStudy, exportStudyReferences, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
+import { MAX_STORAGE_BYTES, blankStudy, canExportStudy, examples, exportStudy, exportStudyReferences, fields, findStudies, genres, parseSavedStudies, studyChanged, validate } from './study.ts';
 import type { Genre, Study } from './study.ts';
 import { useLocalState } from './storage.ts';
 
@@ -17,6 +17,7 @@ export default function App() {
   const [needsReview, setNeedsReview] = useState(false);
   const editorRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const restoreAttempt = useRef(0);
   const visibleStudies = findStudies(studies, query, needsReview, genreFilter);
 
   const changed = studyChanged(draft, originalDraft);
@@ -52,9 +53,27 @@ export default function App() {
     const issue = validate(draft);
     if (issue) { setError(issue); setStatus(''); return; }
     const saved = { ...draft, id: draft.id || crypto.randomUUID(), passage: draft.passage.trim() };
-    setStudies(previous => [...previous.filter(study => study.id !== saved.id), saved]);
+    const next = [...studies.filter(study => study.id !== saved.id), saved];
+    try { parseSavedStudies(JSON.stringify(next)); } catch { setError('Limite de estudos atingido ou ficha inválida. Exporte o rascunho.'); setStatus(''); return; }
+    setStudies(next);
     loadDraft(saved);
     setStatus('Estudo salvo.');
+  }
+
+  async function restore(file: File | undefined) {
+    const attempt = ++restoreAttempt.current;
+    if (!file) return;
+    try {
+      if (file.size > MAX_STORAGE_BYTES) throw new Error();
+      const next = parseSavedStudies(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
+      if (attempt !== restoreAttempt.current) return;
+      if (!window.confirm('Substituir todos os estudos salvos por este backup e descartar a ficha atual, inclusive alterações não salvas? Exporte antes a coleção e o rascunho.')) return;
+      setStudies(next);
+      loadDraft(blankStudy());
+      setStatus('Backup restaurado.');
+    } catch {
+      if (attempt === restoreAttempt.current) setError('Backup inválido. Nenhum estudo foi substituído.');
+    }
   }
 
   return <div className="split">
@@ -72,7 +91,7 @@ export default function App() {
         </label>)}
         {changed && <p className="muted">Alterações ainda não salvas.</p>}
         {(error || storageError) && <p role="alert" className="error">{error || storageError}</p>}
-        {status && <p role="status">{storageError ? 'Estudo disponível nesta sessão.' : status}</p>}
+        {status && <p role="status">{storageError ? 'Estudo disponível nesta sessão.' : pendingPersistence ? 'Gravação pendente.' : status}</p>}
         <div className="row">
           <button className="primary">Salvar estudo</button>
           <button type="button" disabled={!canExportStudy(draft)} onClick={() => download('estudo-biblico.md', exportStudy(draft), 'text/markdown')}>Exportar Markdown</button>
@@ -101,6 +120,12 @@ export default function App() {
       </section>
       <section className="panel stack" id="estudos" tabIndex={-1}>
         <h2>Estudos salvos</h2>
+        <button type="button" onClick={() => download('estudos-backup.json', JSON.stringify(studies), 'application/json')}>Exportar backup JSON</button>
+        <label>Restaurar backup JSON<input type="file" accept=".json,application/json" onChange={event => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          void restore(file);
+        }} /></label>
         {!studies.length && <p className="muted">Seus estudos aparecem aqui após salvar.</p>}
         {studies.length > 0 && <>
           <div className="row">
