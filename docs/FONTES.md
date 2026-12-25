@@ -9,3 +9,14 @@ Referências gerais de consulta e informação sobre traduções:
 - Open Yale Courses, Novo Testamento: https://oyc.yale.edu/religious-studies/rlst-152
 
 As obras de referência são indicadas para consulta. Textos da SBB não foram incluídos no projeto.
+
+## Avisos de distribuição
+
+O pacote local inclui a licença MIT do projeto; os exemplos são comentários
+e referências autorais, não reproduzem um corpus bíblico. O histórico
+consultado do projeto registra João Junior como autor declarado. A fonte
+DM Sans conserva o texto OFL 1.1. As dependências incorporadas ao build
+React 19.3.1, React DOM 19.3.1 e Scheduler 0.28.0 estão sob MIT; os textos
+foram copiados das versões instaladas pelo lockfile em `public/licenses/`.
+O Vite, TypeScript, Playwright e demais dependências de desenvolvimento não
+são redistribuídos como binários no pacote de fontes.

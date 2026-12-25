@@ -21,3 +21,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Reproducible source package and clean-room test
+        run: |
+          python3 scripts/package.py /tmp/lab-a.zip
+          python3 scripts/package.py /tmp/lab-b.zip
+          cmp /tmp/lab-a.zip /tmp/lab-b.zip
+          if python3 scripts/package.py /tmp/lab-a.zip; then exit 1; fi
+          cmp /tmp/lab-a.zip /tmp/lab-b.zip
+          mkdir /tmp/lab-extracted
+          unzip -q /tmp/lab-a.zip -d /tmp/lab-extracted
+          cd /tmp/lab-extracted
+          npm ci
+          npm test
+          npm run build
+          npm run test:e2e
